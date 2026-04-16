@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: sheetstream
+    env: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: SHEET_TTL
+        value: "600"
+      - key: FOLDER_TTL
+        value: "1800"
+      - key: STREAM_TTL
+        value: "1800"
+      # Fallback proxy resolver (used when native credentials are missing).
+      - key: FSHARE_GETLINK
+        value: "http://fspoint.shop:8305/getlink"
+      # Set these in Render → Environment to switch to the official Fshare API.
+      - key: FSHARE_EMAIL
+        sync: false
+      - key: FSHARE_PASSWORD
+        sync: false

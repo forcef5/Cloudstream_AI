@@ -1,0 +1,9 @@
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+httpx==0.28.1
+beautifulsoup4==4.12.3
+cachetools==5.5.0
+python-dotenv==1.0.1
+# Native Fshare resolver uses requests (sync); we run it in a thread executor.
+requests==2.32.3
+urllib3==2.2.3

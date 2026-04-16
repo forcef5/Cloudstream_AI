@@ -1,0 +1,8 @@
+{
+  "name": "SheetStream Repository",
+  "description": "Đọc phim từ Google Sheet bất kỳ, resolve link Fshare. Cần backend Python đi kèm (xem README).",
+  "manifestVersion": 1,
+  "pluginLists": [
+    "https://raw.githubusercontent.com/<USER>/<REPO>/builds/plugins.json"
+  ]
+}
