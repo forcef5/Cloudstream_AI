@@ -61,8 +61,8 @@ gradle wrapper --gradle-version 8.10   # chỉ lần đầu
 ```
 File xuất ra: `plugin/SheetStream/build/SheetStream.cs3`.
 
-Hoặc bật GitHub Actions có sẵn (`plugin/.github/workflows/build.yml`) để tự
-build mỗi khi push.
+Hoặc dùng GitHub Actions (`.github/workflows/build.yml` ở **gốc repo**) để tự
+build mỗi khi push lên `main`/`master`.
 
 ### 4. Cài plugin vào CloudStream
 
@@ -86,6 +86,7 @@ Quay về trang chủ CloudStream — mỗi tab trong workbook sẽ thành 1 dan
 
 ```
 .
+├── .github/workflows/build.yml  # CI: build .cs3 + publish nhánh builds
 ├── backend/                     # Python FastAPI
 │   ├── app/
 │   │   ├── main.py              # HTTP endpoints
@@ -108,7 +109,6 @@ Quay về trang chủ CloudStream — mỗi tab trong workbook sẽ thành 1 dan
     │           ├── SheetStreamPlugin.kt
     │           ├── SheetStreamProvider.kt
     │           └── SheetStreamSettings.kt
-    ├── .github/workflows/build.yml
     └── README.md
 ```
 

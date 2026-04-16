@@ -51,7 +51,8 @@ sideload thủ công, hoặc đặt lên GitHub Releases / Pages để CloudStre
 
 CloudStream cho phép người dùng thêm một URL JSON để tự cài/cập nhật plugin.
 
-1. Push repo này lên GitHub (kèm thư mục `plugin/`).
+1. Push repo này lên GitHub (cả `plugin/` và file workflow ở gốc repo
+   `.github/workflows/build.yml`).
 2. GitHub Action `build.yml` sẽ tự build và push `*.cs3` + `plugins.json`
    sang nhánh `builds`.
 3. URL repository cho CloudStream sẽ là:
