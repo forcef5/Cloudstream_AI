@@ -1,19 +1,21 @@
 package com.sheetstream
 
-import android.content.Context
+import com.lagradost.cloudstream3.plugins.BasePlugin
 import com.lagradost.cloudstream3.plugins.CloudstreamPlugin
-import com.lagradost.cloudstream3.plugins.Plugin
 
+/**
+ * Entry point for the .cs3 plugin. Must extend [BasePlugin] (from the CloudStream
+ * **library** artifact). The app-only [com.lagradost.cloudstream3.plugins.Plugin] class
+ * is not on the extension compile classpath, so it cannot be subclassed here.
+ *
+ * Runtime configuration uses [android.content.SharedPreferences] via
+ * [com.lagradost.api.getContext]. Open the settings dialog by searching **`!sheetstream`**
+ * in the app’s main search (see [SheetStreamProvider.search]).
+ */
 @CloudstreamPlugin
-class SheetStreamPlugin : Plugin() {
+class SheetStreamPlugin : BasePlugin() {
 
-    override fun load(context: Context) {
-        val prefs = context.getSharedPreferences("sheetstream", Context.MODE_PRIVATE)
-        registerMainAPI(SheetStreamProvider(prefs))
-        // Cloudstream will show this button next to the plugin in the
-        // Extensions screen. The lambda receives the Activity context.
-        openSettings = { ctx ->
-            SheetStreamSettings.show(ctx, prefs)
-        }
+    override fun load() {
+        registerMainAPI(SheetStreamProvider())
     }
 }

@@ -76,7 +76,8 @@ build mỗi khi push lên `main`/`master`.
 vào Extensions → long press → Install from file.
 
 ### 5. Cấu hình trong CloudStream
-Extensions → **SheetStream** → biểu tượng bánh răng. Nhập:
+Trên màn hình **Tìm kiếm**, gõ **`!sheetstream`** để mở hộp thoại cấu hình (extension
+dùng `BasePlugin`, không có nút Settings trong Extensions). Nhập:
 - **Backend URL**: URL backend bạn deploy ở bước 2.
 - **Google Sheet URL**: URL sheet công khai bạn muốn dùng.
 

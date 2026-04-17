@@ -1,6 +1,10 @@
 package com.sheetstream
 
+import android.content.Context
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
+import com.lagradost.api.getContext
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.lagradost.cloudstream3.HomePageList
 import com.lagradost.cloudstream3.HomePageResponse
@@ -27,9 +31,19 @@ import java.net.URLEncoder
 /**
  * CloudStream provider that reads movies from a user-supplied Google Sheet
  * through our Python backend. Both the backend URL and the sheet URL are
- * configurable at runtime via the plugin settings (see [SheetStreamPlugin]).
+ * configurable at runtime: search **`!sheetstream`** in the app to open the settings
+ * dialog, or set **Clone site** credentials / [storedCredentials] for the sheet URL
+ * (see README).
  */
-class SheetStreamProvider(private val prefs: SharedPreferences) : MainAPI() {
+class SheetStreamProvider : MainAPI() {
+
+    private fun prefs(): SharedPreferences {
+        val ctx = getContext() as? Context
+            ?: throw RuntimeException(
+                "Chưa có context ứng dụng. Mở lại CloudStream rồi thử lại.",
+            )
+        return ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    }
 
     override var name = "SheetStream"
     override val hasMainPage = true
@@ -39,13 +53,25 @@ class SheetStreamProvider(private val prefs: SharedPreferences) : MainAPI() {
     override var lang = "vi"
 
     override var mainUrl: String
-        get() = prefs.getString(PREF_BACKEND_URL, DEFAULT_BACKEND).orEmpty().trimEnd('/')
+        get() = try {
+            prefs().getString(PREF_BACKEND_URL, DEFAULT_BACKEND).orEmpty().trimEnd('/')
+        } catch (_: Throwable) {
+            DEFAULT_BACKEND.trimEnd('/')
+        }
         set(value) {
-            prefs.edit().putString(PREF_BACKEND_URL, value).apply()
+            runCatching {
+                prefs().edit().putString(PREF_BACKEND_URL, value.trim().trimEnd('/')).apply()
+            }
         }
 
     private val sheetUrl: String
-        get() = prefs.getString(PREF_SHEET_URL, "").orEmpty()
+        get() {
+            val fromClone = storedCredentials?.trim().orEmpty()
+            if (fromClone.isNotBlank()) return fromClone
+            return runCatching {
+                prefs().getString(PREF_SHEET_URL, "").orEmpty().trim()
+            }.getOrDefault("")
+        }
 
     // -------- Home page: one HomePageList per tab in the sheet --------
     // We don't pre-declare mainPage entries because we discover tabs at
@@ -75,7 +101,16 @@ class SheetStreamProvider(private val prefs: SharedPreferences) : MainAPI() {
 
     // -------- Search --------
 
-    override suspend fun search(query: String): List<SearchResponse> {
+    override suspend fun search(query: String): List<SearchResponse>? {
+        if (query.trim().equals(SETTINGS_SEARCH_TOKEN, ignoreCase = true)) {
+            val ctx = getContext() as? Context
+            if (ctx != null) {
+                Handler(Looper.getMainLooper()).post {
+                    runCatching { SheetStreamSettings.show(ctx, prefs()) }
+                }
+            }
+            return emptyList()
+        }
         if (sheetUrl.isBlank()) return emptyList()
         val cat = catalog(tab = null, q = query, limit = 200, offset = 0)
         return cat.items.map { it.toSearchResponse(this.name) }
@@ -268,8 +303,12 @@ class SheetStreamProvider(private val prefs: SharedPreferences) : MainAPI() {
     )
 
     companion object {
+        const val PREFS_NAME = "sheetstream"
         const val PREF_BACKEND_URL = "sheetstream_backend_url"
         const val PREF_SHEET_URL = "sheetstream_sheet_url"
         const val DEFAULT_BACKEND = "http://10.0.2.2:8000"
+
+        /** Type this in CloudStream’s main search to open the SheetStream settings dialog. */
+        const val SETTINGS_SEARCH_TOKEN = "!sheetstream"
     }
 }

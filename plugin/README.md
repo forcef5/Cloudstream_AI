@@ -6,8 +6,16 @@ resolve link Fshare thành URL phát trực tiếp.
 
 ## Cấu hình runtime
 
-Mở CloudStream → **Extensions** → **SheetStream** → bấm biểu tượng bánh răng
-(Settings) để điền:
+Cấu hình (plugin chỉ dùng được class `BasePlugin` trên classpath compile, không có nút
+bánh răng trong Extensions như app `Plugin`):
+
+- **Cách 1 (khuyến nghị):** Trên màn hình **Tìm kiếm** của CloudStream, gõ **`!sheetstream`**
+  (Enter) — hộp thoại sẽ mở để nhập Backend URL và Google Sheet URL.
+- **Cách 2:** Nếu bạn dùng **Clone site / override** của provider và app có trường
+  *credentials*, có thể đặt **chỉ URL Google Sheet** vào `storedCredentials`; backend vẫn
+  lấy từ prefs hoặc mặc định như dưới.
+
+Sau khi lưu, điền:
 
 - **Backend URL**: URL nơi backend Python đang chạy. Vài ví dụ:
   - Emulator Android → máy dev: `http://10.0.2.2:8000`
